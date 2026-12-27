@@ -1,0 +1,2518 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 9×9 de Metas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       TEMAS & TOKENS VISUAIS (CADERNO & STUDIO)
+    ===================================================================== */
+    :root {
+      --bg-page: #FAF7F2;
+      --surface: #FFFFFF;
+      --text-main: #3A3532;
+      --text-muted: #7D746B;
+      --border-strong: #B5ABA0;
+      --border-inner: #E8E1D7;
+      --font-display: 'Lora', Georgia, 'Times New Roman', serif;
+      --font-ui: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --radius-card: 8px;
+      --radius-block: 6px;
+      --radius-cell: 4px;
+      --radius-pill: 999px;
+      --shadow-card: 0 1px 4px rgba(58, 53, 50, 0.05);
+      --shadow-pop: 0 16px 40px rgba(42, 37, 33, 0.16), 0 2px 8px rgba(42, 37, 33, 0.06);
+      --control-bg: rgba(58, 53, 50, 0.06);
+      --control-border: rgba(58, 53, 50, 0.14);
+      --overlay-bg: rgba(42, 37, 33, 0.42);
+      --danger: #B44853;
+      --danger-soft: rgba(180, 72, 83, 0.10);
+      --grid-outer-gap: 2px;
+      --grid-bg: #B5ABA0;
+      --grid-frame-border: 2px solid #B5ABA0;
+      --block-frame-border: none;
+      --center-border-color: #B5ABA0;
+    }
+
+    body[data-theme="studio"] {
+      --bg-page: #F7F8FB;
+      --surface: #FFFFFF;
+      --text-main: #1E222D;
+      --text-muted: #6D7485;
+      --border-strong: #353B48;
+      --border-inner: #E1E5EE;
+      --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+      --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+      --radius-card: 14px;
+      --radius-block: 12px;
+      --radius-cell: 8px;
+      --shadow-card: 0 4px 14px rgba(30, 34, 45, 0.06);
+      --shadow-pop: 0 20px 48px rgba(20, 24, 34, 0.18), 0 3px 10px rgba(20, 24, 34, 0.06);
+      --control-bg: rgba(30, 34, 45, 0.06);
+      --control-border: rgba(30, 34, 45, 0.13);
+      --overlay-bg: rgba(20, 24, 34, 0.44);
+      --danger: #C93B52;
+      --danger-soft: rgba(201, 59, 82, 0.10);
+      --grid-outer-gap: 8px;
+      --grid-bg: transparent;
+      --grid-frame-border: none;
+      --block-frame-border: 2px solid #353B48;
+      --center-border-color: #1E222D;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.4;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    /* =====================================================================
+       CABEÇALHO E SELETOR ÚNICO
+    ===================================================================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .title-area {
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .board-title-input {
+      width: 100%;
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+      font-weight: 600;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-cell);
+      padding: 6px 8px;
+      margin-left: -8px;
+      outline: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .board-title-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+
+    .board-title-input:hover {
+      background: var(--control-bg);
+    }
+
+    .board-title-input:focus {
+      background: var(--surface);
+      border-color: var(--border-strong);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .save-badge {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--control-bg);
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      background: var(--control-bg);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-main);
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text-main);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10);
+    }
+
+    /* Menu Opções */
+    .options-wrap {
+      position: relative;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-pill);
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.15s ease, transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--border-strong);
+    }
+
+    .btn-outline:active {
+      transform: scale(0.97);
+    }
+
+    .btn-outline svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .options-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 248px;
+      background: var(--surface);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-card);
+      padding: 6px;
+      box-shadow: var(--shadow-pop);
+      z-index: 90;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .options-menu.open {
+      display: flex;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: left;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 9px 10px;
+      border-radius: var(--radius-cell);
+      color: var(--text-main);
+      transition: background-color 0.14s ease;
+    }
+
+    .menu-item svg {
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .menu-item:hover {
+      background: var(--control-bg);
+    }
+
+    .menu-item.danger {
+      color: var(--danger);
+    }
+
+    .menu-item.danger svg {
+      color: var(--danger);
+    }
+
+    .menu-item.danger:hover {
+      background: var(--danger-soft);
+    }
+
+    .menu-sep {
+      height: 1px;
+      background: var(--border-inner);
+      margin: 4px 6px;
+    }
+
+    /* SELETOR ÚNICO DE VISUALIZAÇÃO (Blocos | Grade 9×9 | Mapa 9×9) */
+    .view-switcher-bar {
+      display: flex;
+      justify-content: center;
+      margin: 6px 0 18px;
+    }
+
+    .view-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      width: 100%;
+      max-width: 440px;
+      background: var(--control-bg);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .view-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 9px 10px;
+      border-radius: var(--radius-pill);
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .view-tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .view-tab-btn.active {
+      background: var(--surface);
+      color: var(--text-main);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10);
+    }
+
+    /* Painéis de tela */
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    /* =====================================================================
+       TELA 1: BLOCOS (Cartões responsivos editáveis)
+    ===================================================================== */
+    .blocks-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .blocks-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .block-card.is-center {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (min-width: 1060px) {
+      .blocks-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .block-card.is-center {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .block-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .block-card-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-inner);
+    }
+
+    .icon-pick-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-cell);
+      border: 1.5px solid rgba(0, 0, 0, 0.10);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .icon-pick-btn:hover {
+      transform: scale(1.06);
+      border-color: currentColor;
+    }
+
+    .icon-pick-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .pillar-name-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: var(--radius-cell);
+      outline: none;
+    }
+
+    .pillar-name-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.72;
+      font-weight: 500;
+    }
+
+    .pillar-name-input:focus {
+      background: var(--surface);
+      border-color: var(--border-strong);
+    }
+
+    .btn-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--control-border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      flex-shrink: 0;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .btn-mini:hover {
+      border-color: var(--border-strong);
+      background: var(--control-bg);
+    }
+
+    .btn-mini svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .color-dot-trigger {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22);
+      flex-shrink: 0;
+      transition: transform 0.12s ease;
+    }
+
+    .color-dot-trigger:hover {
+      transform: scale(1.12);
+    }
+
+    .block-card-body {
+      padding: 10px 12px 12px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      flex: 1 1 auto;
+    }
+
+    .block-card.is-center .block-card-body {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (min-width: 720px) {
+      .block-card.is-center .block-card-body {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .card-goal-field {
+      width: 100%;
+      min-height: 58px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: var(--radius-cell);
+      padding: 7px 8px;
+      font-size: 0.84rem;
+      line-height: 1.32;
+      resize: vertical;
+      outline: none;
+      background: rgba(255, 255, 255, 0.65);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .card-goal-field::placeholder {
+      color: var(--text-muted);
+      opacity: 0.65;
+    }
+
+    .card-goal-field:focus {
+      background: var(--surface);
+      border-color: var(--focus-color, var(--border-strong));
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .center-pillar-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 8px;
+      border-radius: var(--radius-cell);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      min-width: 0;
+    }
+
+    .center-pillar-chip .icon-pick-btn {
+      width: 28px;
+      height: 28px;
+    }
+
+    .center-pillar-chip .icon-pick-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .center-pillar-chip input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 600;
+      outline: none;
+      padding: 3px 2px;
+    }
+
+    .center-pillar-chip input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.72;
+      font-weight: 500;
+    }
+
+    /* =====================================================================
+       TELA 2: GRADE 9×9 (Sudoku completo editável)
+    ===================================================================== */
+    .mobile-scroll-hint {
+      display: none;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .mobile-scroll-hint {
+        display: block;
+      }
+    }
+
+    .grid-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 8px;
+    }
+
+    .mandala-grid {
+      width: 100%;
+      min-width: 820px;
+      max-width: 1120px;
+      margin: 0 auto;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: var(--grid-outer-gap);
+      background: var(--grid-bg);
+      border: var(--grid-frame-border);
+      border-radius: var(--radius-block);
+    }
+
+    .sudoku-block {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      background: var(--surface);
+      border: var(--block-frame-border);
+      border-radius: var(--radius-block);
+      overflow: hidden;
+      min-width: 0;
+      min-height: 0;
+      box-shadow: var(--shadow-card);
+    }
+
+    body[data-theme="caderno"] .sudoku-block {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .block-focus-fab {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+      opacity: 0.72;
+      transition: opacity 0.14s ease, transform 0.14s ease, color 0.14s ease;
+    }
+
+    .block-focus-fab:hover {
+      opacity: 1;
+      color: var(--text-main);
+      transform: scale(1.08);
+    }
+
+    .block-focus-fab svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .g-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      border-right: 1px solid var(--border-inner);
+      border-bottom: 1px solid var(--border-inner);
+    }
+
+    .g-cell:nth-child(3n) {
+      border-right: none;
+    }
+
+    .g-cell:nth-child(n+7) {
+      border-bottom: none;
+    }
+
+    .g-cell:focus-within {
+      z-index: 4;
+      box-shadow: inset 0 0 0 2px var(--focus-color, var(--border-strong));
+    }
+
+    .g-cell.is-main-goal {
+      background: var(--surface);
+      box-shadow: inset 0 0 0 2px var(--center-border-color);
+      z-index: 2;
+    }
+
+    .g-cell-icon-btn {
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-bottom: 1px;
+      transition: transform 0.12s ease, background-color 0.14s ease;
+    }
+
+    .g-cell-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.72);
+      transform: scale(1.1);
+    }
+
+    .g-cell-icon-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .g-textarea {
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      border: none;
+      background: transparent;
+      resize: none;
+      outline: none;
+      text-align: center;
+      font-size: 0.72rem;
+      line-height: 1.24;
+      padding: 2px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .g-textarea::-webkit-scrollbar {
+      display: none;
+    }
+
+    .g-textarea::placeholder {
+      color: var(--text-muted);
+      opacity: 0.45;
+    }
+
+    .g-cell.is-pillar .g-textarea,
+    .g-cell.is-main-goal .g-textarea {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.76rem;
+    }
+
+    /* =====================================================================
+       TELA 3: MAPA 9×9 (Ícones + bolinhas, 100% na tela do celular)
+    ===================================================================== */
+    .mapa-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 4px 0 12px;
+    }
+
+    .mapa-grid {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: var(--grid-outer-gap);
+      background: var(--grid-bg);
+      border: var(--grid-frame-border);
+      border-radius: var(--radius-block);
+    }
+
+    .mapa-block {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      background: var(--surface);
+      border: var(--block-frame-border);
+      border-radius: var(--radius-block);
+      overflow: hidden;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    body[data-theme="caderno"] .mapa-block {
+      border-radius: 0;
+    }
+
+    .mapa-cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      padding: 0;
+      margin: 0;
+      min-width: 0;
+      min-height: 0;
+      border-right: 1px solid var(--border-inner);
+      border-bottom: 1px solid var(--border-inner);
+      transition: filter 0.12s ease, transform 0.1s ease;
+    }
+
+    .mapa-cell:nth-child(3n) {
+      border-right: none;
+    }
+
+    .mapa-cell:nth-child(n+7) {
+      border-bottom: none;
+    }
+
+    .mapa-cell:hover {
+      filter: brightness(0.95);
+    }
+
+    .mapa-cell:active {
+      transform: scale(0.92);
+    }
+
+    .mapa-icon {
+      width: 62%;
+      height: 62%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .mapa-icon svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .mapa-dot {
+      width: 30%;
+      height: 30%;
+      min-width: 6px;
+      min-height: 6px;
+      max-width: 14px;
+      max-height: 14px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .mapa-legend {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* =====================================================================
+       MODAIS & BOTTOM SHEETS (display: none quando fechados)
+    ===================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--overlay-bg);
+      z-index: 120;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      background: var(--bg-page);
+      border: 1px solid var(--control-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-pop);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-card.compact {
+      max-width: 520px;
+    }
+
+    .modal-card.small {
+      max-width: 400px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-inner);
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 600;
+    }
+
+    .modal-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .icon-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--control-border);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-close-btn:hover {
+      background: var(--control-bg);
+    }
+
+    .icon-close-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: var(--surface);
+      border-top: 1px solid var(--border-inner);
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--text-main);
+      color: #FFFFFF;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-danger {
+      border: none;
+      background: var(--danger);
+      color: #FFFFFF;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Bottom sheet no celular para o preview do Mapa */
+    @media (max-width: 640px) {
+      #previewModal {
+        align-items: flex-end;
+        padding: 0;
+      }
+      #previewModal .modal-card {
+        max-width: 100%;
+        border-radius: 20px 20px 0 0;
+        max-height: 82vh;
+      }
+    }
+
+    /* Mini-mapa 3×3 no Modo Foco */
+    .focus-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border-inner);
+      border-radius: var(--radius-card);
+      padding: 10px 12px;
+    }
+
+    .focus-minimap {
+      display: grid;
+      grid-template-columns: repeat(3, 20px);
+      grid-template-rows: repeat(3, 20px);
+      gap: 3px;
+    }
+
+    .minimap-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.16);
+      padding: 0;
+    }
+
+    .minimap-btn.active {
+      box-shadow: 0 0 0 2px var(--text-main);
+      transform: scale(1.08);
+    }
+
+    .focus-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .focus-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .focus-cell {
+      background: var(--surface);
+      border: 1px solid var(--border-inner);
+      border-radius: var(--radius-card);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 98px;
+    }
+
+    .focus-cell-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .focus-cell textarea {
+      width: 100%;
+      flex: 1 1 auto;
+      border: none;
+      background: transparent;
+      resize: none;
+      outline: none;
+      font-size: 0.9rem;
+      line-height: 1.38;
+    }
+
+    .focus-cell.is-main textarea,
+    .focus-cell.is-pillar textarea {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    /* Seletor de cores e ícones */
+    .swatches-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .swatch-btn.active {
+      box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text-main);
+    }
+
+    .cat-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .cat-tab {
+      border: 1px solid var(--control-border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .cat-tab.active {
+      background: var(--text-main);
+      border-color: var(--text-main);
+      color: #FFFFFF;
+    }
+
+    .icons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+      gap: 6px;
+    }
+
+    .icon-choice {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 4px;
+      border-radius: var(--radius-cell);
+      border: 1px solid var(--border-inner);
+      background: var(--surface);
+      color: var(--text-main);
+    }
+
+    .icon-choice:hover {
+      border-color: var(--border-strong);
+      background: var(--control-bg);
+    }
+
+    .icon-choice.active {
+      border-color: var(--text-main);
+      box-shadow: inset 0 0 0 1px var(--text-main);
+    }
+
+    .icon-choice svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .icon-choice span {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Lista do bottom sheet de preview */
+    .preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .preview-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: var(--radius-cell);
+      border: 1px solid var(--border-inner);
+      background: var(--surface);
+      font-size: 0.88rem;
+    }
+
+    .preview-item.empty {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .preview-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .preview-dot.empty {
+      background: transparent !important;
+      border: 1.5px solid var(--border-strong);
+      opacity: 0.5;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      background: var(--text-main);
+      color: #FFFFFF;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Impressão */
+    @media print {
+      @page { size: landscape; margin: 8mm; }
+      .topbar-actions, .view-switcher-bar, .mobile-scroll-hint, .block-focus-fab, .modal-backdrop, .toast-wrap {
+        display: none !important;
+      }
+      .view-panel { display: none !important; }
+      #panelGrade { display: block !important; }
+      .grid-scroll-wrap { overflow: visible !important; }
+      .mandala-grid { min-width: 0 !important; width: 100% !important; max-width: 185mm !important; }
+    }
+  </style>
+</head>
+<body data-theme="caderno">
+  <div class="app-shell">
+    <!-- Cabeçalho -->
+    <header class="topbar">
+      <div class="title-area">
+        <input
+          id="boardTitleInput"
+          type="text"
+          class="board-title-input"
+          placeholder="Dê um título às suas metas..."
+          aria-label="Título da grade"
+          maxlength="80"
+        />
+      </div>
+
+      <div class="topbar-actions">
+        <span id="saveBadge" class="save-badge">Salvo automaticamente</span>
+
+        <div class="segmented" role="group" aria-label="Alternar tema">
+          <button type="button" class="seg-btn active" data-theme-btn="caderno">Caderno</button>
+          <button type="button" class="seg-btn" data-theme-btn="studio">Studio</button>
+        </div>
+
+        <div class="options-wrap">
+          <button type="button" id="optionsBtn" class="btn-outline" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+            Opções
+          </button>
+          <div id="optionsMenu" class="options-menu" role="menu">
+            <button type="button" class="menu-item" id="actExportGradePng" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+              Baixar PNG — Grade 9×9
+            </button>
+            <button type="button" class="menu-item" id="actExportMapaPng" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              Baixar PNG — Mapa 9×9
+            </button>
+            <button type="button" class="menu-item" id="actPrint" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Imprimir / Salvar PDF
+            </button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-item" id="actExportJson" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Exportar backup (.json)
+            </button>
+            <button type="button" class="menu-item" id="actImportJson" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Importar backup (.json)
+            </button>
+            <button type="button" class="menu-item" id="actLoadExample" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.8L18.5 9.5l-4.9 1.7L12 16l-1.6-4.8L5.5 9.5l4.9-1.7L12 3z"/></svg>
+              Carregar exemplo
+            </button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-item danger" id="actClearAll" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              Limpar tudo
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- UM ÚNICO SELETOR DE VISUALIZAÇÃO: Blocos | Grade 9×9 | Mapa 9×9 -->
+    <nav class="view-switcher-bar" aria-label="Alternar visualização">
+      <div class="view-switcher" role="tablist">
+        <button type="button" class="view-tab-btn active" role="tab" aria-selected="true" data-view-tab="blocos">Blocos</button>
+        <button type="button" class="view-tab-btn" role="tab" aria-selected="false" data-view-tab="grade">Grade 9×9</button>
+        <button type="button" class="view-tab-btn" role="tab" aria-selected="false" data-view-tab="mapa">Mapa 9×9</button>
+      </div>
+    </nav>
+
+    <!-- Tela 1: Blocos -->
+    <section id="panelBlocos" class="view-panel active" aria-label="Visualização em Blocos">
+      <div id="blocksGrid" class="blocks-grid"></div>
+    </section>
+
+    <!-- Tela 2: Grade 9×9 -->
+    <section id="panelGrade" class="view-panel" aria-label="Visualização em Grade 9×9">
+      <p class="mobile-scroll-hint">Deslize para o lado ou use Blocos / Mapa 9×9</p>
+      <div class="grid-scroll-wrap">
+        <div id="mandalaGrid" class="mandala-grid"></div>
+      </div>
+    </section>
+
+    <!-- Tela 3: Mapa 9×9 -->
+    <section id="panelMapa" class="view-panel" aria-label="Visualização em Mapa 9×9">
+      <div class="mapa-wrap">
+        <div id="mapaGrid" class="mapa-grid"></div>
+        <p class="mapa-legend">Ícone = Pilar/Objetivo &middot; Bolinha = Meta preenchida &middot; Vazio = Em branco</p>
+        <button type="button" id="btnMapaDownload" class="btn-outline">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Baixar PNG do Mapa
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <input id="jsonFileInput" type="file" accept="application/json,.json" hidden />
+
+  <!-- MODAL: MODO FOCO -->
+  <div id="focusModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="focusTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div style="min-width:0;">
+          <h2 id="focusTitle" class="modal-title">Bloco</h2>
+          <p id="focusSub" class="modal-sub"></p>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="focusModal" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="focusBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="focusPrevBtn" class="btn-outline">Anterior</button>
+          <button type="button" id="focusNextBtn" class="btn-outline">Próximo</button>
+        </div>
+        <button type="button" class="btn-primary" data-close-modal="focusModal">Concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SELETOR DE ÍCONE E COR -->
+  <div id="pickerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <div class="modal-card compact">
+      <div class="modal-head">
+        <h2 id="pickerTitle" class="modal-title">Ícone e cor</h2>
+        <button type="button" class="icon-close-btn" data-close-modal="pickerModal" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="pickerColorSection" style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border-inner);">
+          <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Cor do pilar (pode repetir)</div>
+          <div id="pickerSwatches" class="swatches-row"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+          <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Ícone de contorno</div>
+          <button type="button" id="btnRemoveIcon" class="btn-mini">Sem ícone</button>
+        </div>
+        <div id="pickerCatTabs" class="cat-tabs"></div>
+        <div id="pickerIconsGrid" class="icons-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL / BOTTOM SHEET: PREVIEW DO MAPA 9×9 -->
+  <div id="previewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal-card compact">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <div id="previewIconBadge" class="icon-pick-btn" style="pointer-events:none;"></div>
+          <div style="min-width:0;">
+            <h2 id="previewTitle" class="modal-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Bloco</h2>
+            <p id="previewSub" class="modal-sub"></p>
+          </div>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="previewModal" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="previewList" class="preview-list"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-outline" data-close-modal="previewModal">Fechar</button>
+        <button type="button" id="previewEditBtn" class="btn-primary">Editar este bloco</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card small">
+      <div class="modal-head">
+        <h2 id="confirmTitle" class="modal-title">Confirmar</h2>
+        <button type="button" class="icon-close-btn" data-close-modal="confirmModal" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmText" style="font-size:0.9rem; color:var(--text-muted); line-height:1.5;"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-outline" data-close-modal="confirmModal">Cancelar</button>
+        <button type="button" id="confirmActionBtn" class="btn-danger">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      'use strict';
+
+      /* =====================================================================
+         CONSTANTES: TEMAS, PALETAS E MAPEAMENTO 9×9
+      ===================================================================== */
+      var STORAGE_KEY = 'mandala_metas_9x9_v2';
+
+      var THEMES = {
+        caderno: {
+          bg: '#FAF7F2',
+          surface: '#FFFFFF',
+          text: '#3A3532',
+          muted: '#7D746B',
+          borderStrong: '#B5ABA0',
+          borderInner: '#E8E1D7',
+          fontDisplay: "'Lora', Georgia, serif",
+          fontUi: "'DM Sans', system-ui, sans-serif",
+          goalAlpha: 0.13,
+          pillarAlpha: 0.25,
+          palette: [
+            { name: 'Rosa Antigo', hex: '#C77D88' },
+            { name: 'Pêssego', hex: '#D4926A' },
+            { name: 'Ocre Suave', hex: '#CEAB56' },
+            { name: 'Sálvia', hex: '#7EA178' },
+            { name: 'Menta Cinza', hex: '#5FA096' },
+            { name: 'Azul Névoa', hex: '#688FB8' },
+            { name: 'Lavanda', hex: '#897EB5' },
+            { name: 'Malva', hex: '#A87194' }
+          ]
+        },
+        studio: {
+          bg: '#F7F8FB',
+          surface: '#FFFFFF',
+          text: '#1E222D',
+          muted: '#6D7485',
+          borderStrong: '#353B48',
+          borderInner: '#E1E5EE',
+          fontDisplay: "'Bricolage Grotesque', system-ui, sans-serif",
+          fontUi: "'Inter', system-ui, sans-serif",
+          goalAlpha: 0.10,
+          pillarAlpha: 0.21,
+          palette: [
+            { name: 'Framboesa', hex: '#D1436A' },
+            { name: 'Tangerina', hex: '#E06D3B' },
+            { name: 'Mel', hex: '#DFA024' },
+            { name: 'Oliva Vivo', hex: '#7DA132' },
+            { name: 'Jade', hex: '#289678' },
+            { name: 'Cobalto', hex: '#3074C9' },
+            { name: 'Violeta', hex: '#7856C9' },
+            { name: 'Orquídea', hex: '#B54FA0' }
+          ]
+        }
+      };
+
+      // Mapeamento dos 8 pilares ao redor do bloco central (slot 4 = objetivo principal)
+      var SLOT_TO_PILLAR = [0, 1, 2, 3, -1, 4, 5, 6, 7];
+      var PILLAR_TO_SLOT = [0, 1, 2, 3, 5, 6, 7, 8];
+
+      // 56 ícones SVG minimalistas só de contorno
+      var ICON_LIST = [
+        { id: 'target', cat: 'Rotina & Foco', label: 'Alvo', body: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>' },
+        { id: 'compass', cat: 'Rotina & Foco', label: 'Bússola', body: '<circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/>' },
+        { id: 'flag', cat: 'Rotina & Foco', label: 'Bandeira', body: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>' },
+        { id: 'clock', cat: 'Rotina & Foco', label: 'Relógio', body: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>' },
+        { id: 'calendar', cat: 'Rotina & Foco', label: 'Agenda', body: '<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/>' },
+        { id: 'zap', cat: 'Rotina & Foco', label: 'Energia', body: '<polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/>' },
+        { id: 'flame', cat: 'Rotina & Foco', label: 'Chama', body: '<path d="M12 2.5c1.5 3.2 5.5 5.4 5.5 10a5.5 5.5 0 1 1-11 0c0-2.1 1-3.9 2.2-5.1.1 1.6 1 2.6 2.1 2.8-.6-2.7.1-5.4 1.2-7.7z"/>' },
+        { id: 'star', cat: 'Rotina & Foco', label: 'Estrela', body: '<polygon points="12 2.5 14.9 8.6 21.5 9.5 16.7 14.1 17.9 20.7 12 17.5 6.1 20.7 7.3 14.1 2.5 9.5 9.1 8.6 12 2.5"/>' },
+
+        { id: 'heart', cat: 'Bem-estar', label: 'Coração', body: '<path d="M20.4 5.6a5.2 5.2 0 0 0-7.4 0L12 6.6l-1-1a5.2 5.2 0 0 0-7.4 7.4l1 1L12 21l7.4-7 1-1a5.2 5.2 0 0 0 0-7.4z"/>' },
+        { id: 'moon', cat: 'Bem-estar', label: 'Lua', body: '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a7 7 0 1 0 11 11z"/>' },
+        { id: 'sun', cat: 'Bem-estar', label: 'Sol', body: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/>' },
+        { id: 'droplet', cat: 'Bem-estar', label: 'Água', body: '<path d="M12 2.8S6 9.6 6 14a6 6 0 0 0 12 0c0-4.4-6-11.2-6-11.2z"/>' },
+        { id: 'dumbbell', cat: 'Bem-estar', label: 'Treino', body: '<path d="M6.5 6.5v11M17.5 6.5v11M4 8.5v7M20 8.5v7M6.5 12h11"/>' },
+        { id: 'activity', cat: 'Bem-estar', label: 'Pulso', body: '<polyline points="22 12 18 12 15 20 9 4 6 12 2 12"/>' },
+        { id: 'leaf', cat: 'Bem-estar', label: 'Folha', body: '<path d="M19 5c-7 0-13 4-13 11 0 1.4.4 2.7 1 3.7C14 20 19 15 19 5z"/><path d="M7 19c1.5-3.5 4.5-6.5 8-8.5"/>' },
+        { id: 'wind', cat: 'Bem-estar', label: 'Respirar', body: '<path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/><path d="M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2"/>' },
+
+        { id: 'lightbulb', cat: 'Mente', label: 'Ideia', body: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.3 1 2.1h5c0-.8.3-1.6 1-2.1A6 6 0 0 0 12 3z"/>' },
+        { id: 'sparkles', cat: 'Mente', label: 'Brilho', body: '<path d="M12 3l1.6 4.8L18.5 9.5l-4.9 1.7L12 16l-1.6-4.8L5.5 9.5l4.9-1.7L12 3z"/>' },
+        { id: 'anchor', cat: 'Mente', label: 'Âncora', body: '<circle cx="12" cy="5.5" r="2.2"/><path d="M12 7.7V21"/><path d="M5 13h3M16 13h3"/><path d="M5 13a7 7 0 0 0 14 0"/>' },
+        { id: 'infinity', cat: 'Mente', label: 'Equilíbrio', body: '<path d="M18.2 8.2a3.8 3.8 0 0 1 0 7.6c-2.8 0-4.5-2.6-6.2-3.8-1.7-1.2-3.4-3.8-6.2-3.8a3.8 3.8 0 0 0 0 7.6c2.8 0 4.5-2.6 6.2-3.8 1.7-1.2 3.4-3.8 6.2-3.8z"/>' },
+        { id: 'eye', cat: 'Mente', label: 'Visão', body: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>' },
+        { id: 'feather', cat: 'Mente', label: 'Leveza', body: '<path d="M20.2 3.8a5 5 0 0 0-7 0L5 12v7h7l8.2-8.2a5 5 0 0 0 0-7z"/><path d="M16 8L2 22"/>' },
+        { id: 'shield', cat: 'Mente', label: 'Escudo', body: '<path d="M12 2.5l8 3.5v6c0 5-3.4 8.3-8 9.5-4.6-1.2-8-4.5-8-9.5V6l8-3.5z"/>' },
+        { id: 'smile', cat: 'Mente', label: 'Sorriso', body: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.4 2 3.5 2 3.5-2 3.5-2"/><circle cx="9" cy="9.5" r="0.8"/><circle cx="15" cy="9.5" r="0.8"/>' },
+
+        { id: 'briefcase', cat: 'Finanças & Carreira', label: 'Carreira', body: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>' },
+        { id: 'wallet', cat: 'Finanças & Carreira', label: 'Carteira', body: '<rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19"/><circle cx="16.5" cy="14.5" r="1"/>' },
+        { id: 'trending', cat: 'Finanças & Carreira', label: 'Crescer', body: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>' },
+        { id: 'chart', cat: 'Finanças & Carreira', label: 'Metas', body: '<path d="M3 20h18"/><rect x="5" y="12" width="3" height="8"/><rect x="10.5" y="8" width="3" height="12"/><rect x="16" y="4" width="3" height="16"/>' },
+        { id: 'laptop', cat: 'Finanças & Carreira', label: 'Trabalho', body: '<rect x="4" y="4.5" width="16" height="11" rx="1.5"/><path d="M2 18.5h20"/>' },
+        { id: 'award', cat: 'Finanças & Carreira', label: 'Conquista', body: '<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.8L17 21l-1.5-7.5"/>' },
+        { id: 'diamond', cat: 'Finanças & Carreira', label: 'Valor', body: '<polygon points="6 3 18 3 22 9 12 21 2 9 6 3"/><path d="M2 9h20"/>' },
+        { id: 'crown', cat: 'Finanças & Carreira', label: 'Topo', body: '<path d="M3 18h18l-1.5-10-4.5 4L12 5l-3 7-4.5-4L3 18z"/>' },
+
+        { id: 'home', cat: 'Casa & Vida', label: 'Casa', body: '<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/>' },
+        { id: 'coffee', cat: 'Casa & Vida', label: 'Café', body: '<path d="M17 8h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M3 8h14v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/>' },
+        { id: 'bed', cat: 'Casa & Vida', label: 'Sono', body: '<path d="M2 18V7"/><path d="M2 14h20v4"/><path d="M22 14v-2a3 3 0 0 0-3-3H9v5"/><circle cx="6" cy="11" r="1.5"/>' },
+        { id: 'utensils', cat: 'Casa & Vida', label: 'Comida', body: '<path d="M4 3v7a2 2 0 0 0 2 2v9M8 3v7a2 2 0 0 1-2 2M6 3v7"/><path d="M16 3v18M16 3c2.5 1.5 3.5 4.5 3.5 8H16"/>' },
+        { id: 'sprout', cat: 'Casa & Vida', label: 'Planta', body: '<path d="M12 21V11"/><path d="M12 13c0-3.5-2.8-6-6.5-6C5.5 10.5 8.3 13 12 13z"/><path d="M12 11c0-3.5 2.8-6 6.5-6 0 3.5-2.8 6-6.5 6z"/>' },
+        { id: 'key', cat: 'Casa & Vida', label: 'Chave', body: '<circle cx="8" cy="14" r="4"/><path d="M11 11l9-8M17 6l3 3M14.5 8.5L17 11"/>' },
+        { id: 'umbrella', cat: 'Casa & Vida', label: 'Cuidado', body: '<path d="M22 12a10 10 0 0 0-20 0h20z"/><path d="M12 12v7a2 2 0 0 1-4 0"/>' },
+        { id: 'paw', cat: 'Casa & Vida', label: 'Pet', body: '<circle cx="11" cy="4.5" r="1.5"/><circle cx="16.5" cy="6.5" r="1.5"/><circle cx="19" cy="11" r="1.5"/><circle cx="6.5" cy="8.5" r="1.5"/><path d="M8.5 16c0-2.5 2-4.5 4.2-4.5s3.8 2 3.8 4.5c0 2.2-1.8 3.5-4 3.5s-4-1.3-4-3.5z"/>' },
+
+        { id: 'palette', cat: 'Criatividade & Lazer', label: 'Arte', body: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/>' },
+        { id: 'camera', cat: 'Criatividade & Lazer', label: 'Foto', body: '<path d="M4 8h3l2-3h6l2 3h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="14" r="3.5"/>' },
+        { id: 'music', cat: 'Criatividade & Lazer', label: 'Música', body: '<path d="M9 18V5l12-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="18.5" cy="16" r="2.5"/>' },
+        { id: 'headphones', cat: 'Criatividade & Lazer', label: 'Áudio', body: '<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/>' },
+        { id: 'plane', cat: 'Criatividade & Lazer', label: 'Viagem', body: '<path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2 3.2 7.8l6 3.7-2.6 2.6-2.8-.6-1.3 1.3 3.7 2 2 3.7 1.3-1.3-.6-2.8 2.6-2.6 3.7 6 1.6-1.6z"/>' },
+        { id: 'mountain', cat: 'Criatividade & Lazer', label: 'Trilha', body: '<path d="M2.5 19l7-11 4.5 6.5 2.5-3.5 5 8H2.5z"/>' },
+        { id: 'bike', cat: 'Criatividade & Lazer', label: 'Bike', body: '<circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4.5-8h4.5L18 17M10.5 9L14 17M9 6h3"/>' },
+        { id: 'brush', cat: 'Criatividade & Lazer', label: 'Pincel', body: '<path d="M9.5 14.5L19 5a2.1 2.1 0 0 1 0 3l-9.5 9.5"/><path d="M9.5 14.5C7 14.5 5 16 5 19c3 0 4.5-2 4.5-4.5z"/>' },
+
+        { id: 'book', cat: 'Estudos & Social', label: 'Livro', body: '<path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2z"/>' },
+        { id: 'pen', cat: 'Estudos & Social', label: 'Escrita', body: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>' },
+        { id: 'graduation', cat: 'Estudos & Social', label: 'Estudo', body: '<polygon points="12 3 2 8 12 13 22 8 12 3"/><path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/>' },
+        { id: 'globe', cat: 'Estudos & Social', label: 'Idioma', body: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/>' },
+        { id: 'users', cat: 'Estudos & Social', label: 'Amigos', body: '<path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7.5" r="3.5"/><path d="M22 20v-1.5a4 4 0 0 0-3-3.8"/><path d="M16 4.2a3.5 3.5 0 0 1 0 6.6"/>' },
+        { id: 'message', cat: 'Estudos & Social', label: 'Conversa', body: '<path d="M21 11.5a8.5 8.5 0 0 1-9.3 8.5L3 21l1.5-5A8.5 8.5 0 1 1 21 11.5z"/>' },
+        { id: 'gift', cat: 'Estudos & Social', label: 'Presente', body: '<rect x="3" y="8" width="18" height="4"/><path d="M5 12v8h14v-8M12 8v12"/>' },
+        { id: 'layers', cat: 'Estudos & Social', label: 'Projeto', body: '<polygon points="12 3 2 8 12 13 22 8 12 3"/><polyline points="2 13 12 18 22 13"/><polyline points="2 17.5 12 22.5 22 17.5"/>' }
+      ];
+
+      var ICON_CATS = ['Todos', 'Rotina & Foco', 'Bem-estar', 'Mente', 'Finanças & Carreira', 'Casa & Vida', 'Criatividade & Lazer', 'Estudos & Social'];
+      var ICON_BY_ID = {};
+      ICON_LIST.forEach(function (ic) { ICON_BY_ID[ic.id] = ic; });
+
+      /* =====================================================================
+         UTILITÁRIOS SEGUROS
+      ===================================================================== */
+      function hexToRgba(hex, alpha) {
+        var clean = String(hex || '#888888').replace('#', '').trim();
+        if (clean.length === 3) clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+        var num = parseInt(clean, 16);
+        var r = (num >> 16) & 255;
+        var g = (num >> 8) & 255;
+        var b = num & 255;
+        return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')';
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function iconSvg(iconId, strokeColor, sizePx) {
+        var sz = sizePx ? ' width="' + sizePx + '" height="' + sizePx + '"' : '';
+        var stroke = strokeColor || 'currentColor';
+        var item = ICON_BY_ID[iconId];
+        if (!item) {
+          return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"' + sz + ' fill="none" stroke="' + stroke + '" stroke-width="1.6" stroke-dasharray="2.5 2.5" opacity="0.55"><circle cx="12" cy="12" r="7"/></svg>';
+        }
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"' + sz + ' fill="none" stroke="' + stroke + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + item.body + '</svg>';
+      }
+
+      function showToast(text) {
+        var wrap = document.getElementById('toastWrap');
+        if (!wrap) return;
+        var el = document.createElement('div');
+        el.className = 'toast-msg';
+        el.textContent = text;
+        wrap.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(function () { el.remove(); }, 260);
+        }, 2100);
+      }
+
+      function slugify(str) {
+        var s = String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        return s || 'minhas-metas';
+      }
+
+      /* =====================================================================
+         ESTADO & PERSISTÊNCIA COM FALLBACK EM MEMÓRIA
+      ===================================================================== */
+      var memoryFallback = null;
+      var storageAvailable = true;
+
+      function createEmptyState() {
+        var pillars = [];
+        for (var i = 0; i < 8; i++) {
+          pillars.push({ text: '', icon: null, colorIndex: i, goals: ['', '', '', '', '', '', '', ''] });
+        }
+        return {
+          title: '',
+          theme: 'caderno',
+          mainGoal: '',
+          mainIcon: null,
+          pillars: pillars
+        };
+      }
+
+      function sanitizeState(raw) {
+        var base = createEmptyState();
+        if (!raw || typeof raw !== 'object') return base;
+        base.title = typeof raw.title === 'string' ? raw.title : '';
+        base.theme = raw.theme === 'studio' ? 'studio' : 'caderno';
+        base.mainGoal = typeof raw.mainGoal === 'string' ? raw.mainGoal : '';
+        base.mainIcon = (typeof raw.mainIcon === 'string' && ICON_BY_ID[raw.mainIcon]) ? raw.mainIcon : null;
+        if (Array.isArray(raw.pillars)) {
+          for (var i = 0; i < 8; i++) {
+            var p = raw.pillars[i];
+            if (!p || typeof p !== 'object') continue;
+            base.pillars[i].text = typeof p.text === 'string' ? p.text : '';
+            base.pillars[i].icon = (typeof p.icon === 'string' && ICON_BY_ID[p.icon]) ? p.icon : null;
+            base.pillars[i].colorIndex = (typeof p.colorIndex === 'number' && p.colorIndex >= 0 && p.colorIndex <= 7) ? Math.floor(p.colorIndex) : i;
+            if (Array.isArray(p.goals)) {
+              for (var g = 0; g < 8; g++) {
+                base.pillars[i].goals[g] = typeof p.goals[g] === 'string' ? p.goals[g] : '';
+              }
+            }
+          }
+        }
+        return base;
+      }
+
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createEmptyState();
+          return sanitizeState(JSON.parse(raw));
+        } catch (e) {
+          storageAvailable = false;
+          return memoryFallback ? sanitizeState(memoryFallback) : createEmptyState();
+        }
+      }
+
+      var saveTimer = null;
+      function saveState() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(function () {
+          var badge = document.getElementById('saveBadge');
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            storageAvailable = true;
+            if (badge) badge.textContent = 'Salvo automaticamente';
+          } catch (e) {
+            storageAvailable = false;
+            memoryFallback = JSON.parse(JSON.stringify(state));
+            if (badge) badge.textContent = 'Rascunho em memória';
+          }
+        }, 160);
+      }
+
+      var state = loadState();
+      var currentView = 'blocos'; // 'blocos' | 'grade' | 'mapa'
+      var activeFocusSlot = null; // 0..8
+      var activePickerTarget = null; // 'main' ou 0..7
+      var activePickerCat = 'Todos';
+      var activePreviewSlot = null;
+      var pendingConfirm = null;
+
+      if (!storageAvailable) {
+        var b = document.getElementById('saveBadge');
+        if (b) b.textContent = 'Rascunho em memória';
+      }
+
+      function getTheme() {
+        return THEMES[state.theme] || THEMES.caderno;
+      }
+
+      function getPillarHex(pIdx) {
+        var t = getTheme();
+        var ci = state.pillars[pIdx].colorIndex;
+        return t.palette[ci] ? t.palette[ci].hex : t.palette[0].hex;
+      }
+
+      function hasAnyContent() {
+        if (state.title.trim() || state.mainGoal.trim()) return true;
+        for (var i = 0; i < 8; i++) {
+          if (state.pillars[i].text.trim()) return true;
+          for (var g = 0; g < 8; g++) {
+            if (state.pillars[i].goals[g].trim()) return true;
+          }
+        }
+        return false;
+      }
+
+      /* =====================================================================
+         APLICAR TEMA E TROCAR TELA
+      ===================================================================== */
+      function applyTheme() {
+        document.body.setAttribute('data-theme', state.theme);
+        document.querySelectorAll('[data-theme-btn]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === state.theme);
+        });
+      }
+
+      function switchView(viewName) {
+        currentView = viewName;
+        document.querySelectorAll('[data-view-tab]').forEach(function (btn) {
+          var isActive = btn.getAttribute('data-view-tab') === viewName;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+        document.getElementById('panelBlocos').classList.toggle('active', viewName === 'blocos');
+        document.getElementById('panelGrade').classList.toggle('active', viewName === 'grade');
+        document.getElementById('panelMapa').classList.toggle('active', viewName === 'mapa');
+        if (viewName === 'mapa') renderMapa();
+      }
+
+      /* =====================================================================
+         RENDERIZAÇÃO: TELA 1 — BLOCOS
+      ===================================================================== */
+      function renderBlocks() {
+        var container = document.getElementById('blocksGrid');
+        var theme = getTheme();
+        var html = '';
+
+        // Bloco central primeiro
+        html += '<article class="block-card is-center">';
+        html += '<div class="block-card-head" style="background:' + theme.surface + ';">';
+        html += '<button type="button" class="icon-pick-btn" data-open-picker="main" title="Ícone do objetivo central" style="color:' + theme.text + ';">' + iconSvg(state.mainIcon || 'target', theme.text) + '</button>';
+        html += '<input type="text" class="pillar-name-input" data-field="mainGoal" value="' + escapeHtml(state.mainGoal) + '" placeholder="Seu objetivo principal..." aria-label="Objetivo principal" />';
+        html += '<button type="button" class="btn-mini" data-open-focus="4">Focar</button>';
+        html += '</div>';
+        html += '<div class="block-card-body">';
+        for (var p = 0; p < 8; p++) {
+          var hex = getPillarHex(p);
+          var bg = hexToRgba(hex, theme.goalAlpha);
+          html += '<div class="center-pillar-chip" style="background:' + bg + ';">';
+          html += '<button type="button" class="icon-pick-btn" data-open-picker="' + p + '" title="Ícone e cor do Pilar ' + (p + 1) + '" style="color:' + hex + ';">' + iconSvg(state.pillars[p].icon, hex) + '</button>';
+          html += '<input type="text" data-field="pillar" data-pillar="' + p + '" value="' + escapeHtml(state.pillars[p].text) + '" placeholder="Pilar ' + (p + 1) + '" aria-label="Pilar ' + (p + 1) + '" />';
+          html += '</div>';
+        }
+        html += '</div></article>';
+
+        // 8 blocos de pilares
+        for (var pIdx = 0; pIdx < 8; pIdx++) {
+          var pil = state.pillars[pIdx];
+          var pHex = getPillarHex(pIdx);
+          var headBg = hexToRgba(pHex, theme.pillarAlpha);
+          var bodyBg = hexToRgba(pHex, theme.goalAlpha);
+          var bSlot = PILLAR_TO_SLOT[pIdx];
+
+          html += '<article class="block-card" style="border-color:' + hexToRgba(pHex, 0.55) + ';">';
+          html += '<div class="block-card-head" style="background:' + headBg + ';">';
+          html += '<button type="button" class="icon-pick-btn" data-open-picker="' + pIdx + '" title="Trocar ícone e cor" style="color:' + pHex + '; border-color:' + hexToRgba(pHex, 0.45) + ';">' + iconSvg(pil.icon, pHex) + '</button>';
+          html += '<input type="text" class="pillar-name-input" data-field="pillar" data-pillar="' + pIdx + '" value="' + escapeHtml(pil.text) + '" placeholder="Pilar ' + (pIdx + 1) + '" aria-label="Nome do Pilar ' + (pIdx + 1) + '" />';
+          html += '<button type="button" class="color-dot-trigger" data-open-picker="' + pIdx + '" title="Trocar cor" style="background:' + pHex + ';"></button>';
+          html += '<button type="button" class="btn-mini" data-open-focus="' + bSlot + '">Focar</button>';
+          html += '</div>';
+          html += '<div class="block-card-body" style="background:' + bodyBg + ';">';
+          for (var g = 0; g < 8; g++) {
+            html += '<textarea class="card-goal-field" data-field="goal" data-pillar="' + pIdx + '" data-goal="' + g + '" placeholder="Meta ' + (g + 1) + '..." aria-label="Meta ' + (g + 1) + ' do Pilar ' + (pIdx + 1) + '" style="--focus-color:' + pHex + ';">' + escapeHtml(pil.goals[g]) + '</textarea>';
+          }
+          html += '</div></article>';
+        }
+
+        container.innerHTML = html;
+      }
+
+      /* =====================================================================
+         RENDERIZAÇÃO: TELA 2 — GRADE 9×9
+      ===================================================================== */
+      function renderGrade() {
+        var container = document.getElementById('mandalaGrid');
+        var theme = getTheme();
+        var expandIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+        var html = '';
+
+        for (var bSlot = 0; bSlot < 9; bSlot++) {
+          var isCenter = bSlot === 4;
+          var blockPillarIdx = SLOT_TO_PILLAR[bSlot];
+          html += '<div class="sudoku-block">';
+          html += '<button type="button" class="block-focus-fab" data-open-focus="' + bSlot + '" title="Abrir bloco em foco" aria-label="Focar bloco">' + expandIcon + '</button>';
+
+          var gCounter = 0;
+          for (var cSlot = 0; cSlot < 9; cSlot++) {
+            if (isCenter) {
+              if (cSlot === 4) {
+                html += '<div class="g-cell is-main-goal">';
+                html += '<button type="button" class="g-cell-icon-btn" data-open-picker="main" title="Ícone do objetivo">' + iconSvg(state.mainIcon || 'target', theme.text) + '</button>';
+                html += '<textarea class="g-textarea" data-field="mainGoal" placeholder="Objetivo principal">' + escapeHtml(state.mainGoal) + '</textarea>';
+                html += '</div>';
+              } else {
+                var pIdx = SLOT_TO_PILLAR[cSlot];
+                var hex = getPillarHex(pIdx);
+                html += '<div class="g-cell is-pillar" style="background:' + hexToRgba(hex, theme.pillarAlpha) + '; --focus-color:' + hex + ';">';
+                html += '<button type="button" class="g-cell-icon-btn" data-open-picker="' + pIdx + '" title="Ícone e cor">' + iconSvg(state.pillars[pIdx].icon, hex) + '</button>';
+                html += '<textarea class="g-textarea" data-field="pillar" data-pillar="' + pIdx + '" placeholder="Pilar ' + (pIdx + 1) + '">' + escapeHtml(state.pillars[pIdx].text) + '</textarea>';
+                html += '</div>';
+              }
+            } else {
+              var bHex = getPillarHex(blockPillarIdx);
+              if (cSlot === 4) {
+                html += '<div class="g-cell is-pillar" style="background:' + hexToRgba(bHex, theme.pillarAlpha) + '; --focus-color:' + bHex + '; box-shadow: inset 0 0 0 1px ' + hexToRgba(bHex, 0.4) + ';">';
+                html += '<button type="button" class="g-cell-icon-btn" data-open-picker="' + blockPillarIdx + '" title="Ícone e cor">' + iconSvg(state.pillars[blockPillarIdx].icon, bHex) + '</button>';
+                html += '<textarea class="g-textarea" data-field="pillar" data-pillar="' + blockPillarIdx + '" placeholder="Pilar ' + (blockPillarIdx + 1) + '">' + escapeHtml(state.pillars[blockPillarIdx].text) + '</textarea>';
+                html += '</div>';
+              } else {
+                var gIdx = gCounter++;
+                html += '<div class="g-cell" style="background:' + hexToRgba(bHex, theme.goalAlpha) + '; --focus-color:' + bHex + ';">';
+                html += '<textarea class="g-textarea" data-field="goal" data-pillar="' + blockPillarIdx + '" data-goal="' + gIdx + '" placeholder="...">' + escapeHtml(state.pillars[blockPillarIdx].goals[gIdx]) + '</textarea>';
+                html += '</div>';
+              }
+            }
+          }
+          html += '</div>';
+        }
+
+        container.innerHTML = html;
+      }
+
+      /* =====================================================================
+         RENDERIZAÇÃO: TELA 3 — MAPA 9×9 (Ícones + bolinhas)
+      ===================================================================== */
+      function renderMapa() {
+        var container = document.getElementById('mapaGrid');
+        var theme = getTheme();
+        var html = '';
+
+        for (var bSlot = 0; bSlot < 9; bSlot++) {
+          var isCenter = bSlot === 4;
+          var blockPillarIdx = SLOT_TO_PILLAR[bSlot];
+          html += '<div class="mapa-block">';
+          var gCounter = 0;
+
+          for (var cSlot = 0; cSlot < 9; cSlot++) {
+            if (isCenter) {
+              if (cSlot === 4) {
+                html += '<button type="button" class="mapa-cell" data-preview-slot="4" style="background:' + theme.surface + '; box-shadow: inset 0 0 0 1.5px ' + theme.borderStrong + ';" aria-label="Ver objetivo principal">';
+                html += '<span class="mapa-icon">' + iconSvg(state.mainIcon || 'target', theme.text) + '</span></button>';
+              } else {
+                var pIdx = SLOT_TO_PILLAR[cSlot];
+                var hex = getPillarHex(pIdx);
+                html += '<button type="button" class="mapa-cell" data-preview-slot="' + PILLAR_TO_SLOT[pIdx] + '" style="background:' + hexToRgba(hex, theme.pillarAlpha) + ';" aria-label="Ver Pilar ' + (pIdx + 1) + '">';
+                html += '<span class="mapa-icon">' + iconSvg(state.pillars[pIdx].icon, hex) + '</span></button>';
+              }
+            } else {
+              var bHex = getPillarHex(blockPillarIdx);
+              if (cSlot === 4) {
+                html += '<button type="button" class="mapa-cell" data-preview-slot="' + bSlot + '" style="background:' + hexToRgba(bHex, theme.pillarAlpha) + ';" aria-label="Ver Pilar ' + (blockPillarIdx + 1) + '">';
+                html += '<span class="mapa-icon">' + iconSvg(state.pillars[blockPillarIdx].icon, bHex) + '</span></button>';
+              } else {
+                var gIdx = gCounter++;
+                var filled = state.pillars[blockPillarIdx].goals[gIdx].trim().length > 0;
+                html += '<button type="button" class="mapa-cell" data-preview-slot="' + bSlot + '" style="background:' + hexToRgba(bHex, theme.goalAlpha) + ';" aria-label="Meta ' + (gIdx + 1) + '">';
+                if (filled) html += '<span class="mapa-dot" style="background:' + bHex + ';"></span>';
+                html += '</button>';
+              }
+            }
+          }
+          html += '</div>';
+        }
+
+        container.innerHTML = html;
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderBlocks();
+        renderGrade();
+        renderMapa();
+      }
+
+      /* =====================================================================
+         ESPELHAMENTO AO DIGITAR (SEM PERDER FOCO)
+      ===================================================================== */
+      document.addEventListener('input', function (e) {
+        var el = e.target;
+        if (!el) return;
+
+        if (el.id === 'boardTitleInput') {
+          state.title = el.value;
+          document.title = state.title.trim() ? state.title.trim() + ' — Grade 9×9' : 'Grade 9×9 de Metas';
+          saveState();
+          return;
+        }
+
+        var field = el.getAttribute('data-field');
+        if (!field) return;
+
+        if (field === 'mainGoal') {
+          state.mainGoal = el.value;
+          document.querySelectorAll('[data-field="mainGoal"]').forEach(function (other) {
+            if (other !== el) other.value = el.value;
+          });
+        } else if (field === 'pillar') {
+          var pIdx = Number(el.getAttribute('data-pillar'));
+          state.pillars[pIdx].text = el.value;
+          document.querySelectorAll('[data-field="pillar"][data-pillar="' + pIdx + '"]').forEach(function (other) {
+            if (other !== el) other.value = el.value;
+          });
+          if (activeFocusSlot !== null && SLOT_TO_PILLAR[activeFocusSlot] === pIdx) {
+            document.getElementById('focusTitle').textContent = el.value.trim() || ('Pilar ' + (pIdx + 1));
+          }
+        } else if (field === 'goal') {
+          var gpIdx = Number(el.getAttribute('data-pillar'));
+          var gIdx = Number(el.getAttribute('data-goal'));
+          state.pillars[gpIdx].goals[gIdx] = el.value;
+          document.querySelectorAll('[data-field="goal"][data-pillar="' + gpIdx + '"][data-goal="' + gIdx + '"]').forEach(function (other) {
+            if (other !== el) other.value = el.value;
+          });
+        }
+
+        saveState();
+        if (currentView === 'mapa') renderMapa();
+      });
+
+      /* =====================================================================
+         MODAIS: MODO FOCO, PICKER, PREVIEW, CONFIRMAÇÃO
+      ===================================================================== */
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+        if (id === 'focusModal') activeFocusSlot = null;
+        if (id === 'pickerModal') activePickerTarget = null;
+        if (id === 'previewModal') activePreviewSlot = null;
+      }
+
+      function openFocusModal(bSlot) {
+        activeFocusSlot = bSlot;
+        var theme = getTheme();
+        var titleEl = document.getElementById('focusTitle');
+        var subEl = document.getElementById('focusSub');
+        var bodyEl = document.getElementById('focusBody');
+        var isCenter = bSlot === 4;
+        var pIdx = SLOT_TO_PILLAR[bSlot];
+
+        if (isCenter) {
+          titleEl.textContent = state.mainGoal.trim() || 'Objetivo principal';
+          subEl.textContent = 'Edite o centro e os 8 pilares. Tudo se espelha automaticamente.';
+        } else {
+          titleEl.textContent = state.pillars[pIdx].text.trim() || ('Pilar ' + (pIdx + 1));
+          subEl.textContent = 'Formule as 8 micrometas deste pilar com calma.';
+        }
+
+        var minimapHtml = '<div class="focus-minimap">';
+        for (var m = 0; m < 9; m++) {
+          var mBg = m === 4 ? theme.surface : getPillarHex(SLOT_TO_PILLAR[m]);
+          minimapHtml += '<button type="button" class="minimap-btn' + (m === bSlot ? ' active' : '') + '" data-open-focus="' + m + '" style="background:' + mBg + ';" aria-label="Bloco ' + (m + 1) + '"></button>';
+        }
+        minimapHtml += '</div>';
+
+        var html = '<div class="focus-nav-bar">';
+        html += minimapHtml;
+        if (isCenter) {
+          html += '<button type="button" class="btn-outline" data-open-picker="main">Ícone do objetivo</button>';
+        } else {
+          var pHex = getPillarHex(pIdx);
+          html += '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">';
+          html += '<button type="button" class="btn-outline" data-open-picker="' + pIdx + '">' + iconSvg(state.pillars[pIdx].icon, pHex, 16) + ' Ícone e cor</button>';
+          html += '</div>';
+        }
+        html += '</div>';
+
+        html += '<div class="focus-grid">';
+        var gCounter = 0;
+        for (var c = 0; c < 9; c++) {
+          if (isCenter) {
+            if (c === 4) {
+              html += '<div class="focus-cell is-main" style="border:2px solid ' + theme.borderStrong + ';">';
+              html += '<div class="focus-cell-label"><span>Objetivo principal</span></div>';
+              html += '<textarea data-field="mainGoal" placeholder="Seu objetivo principal...">' + escapeHtml(state.mainGoal) + '</textarea></div>';
+            } else {
+              var cpIdx = SLOT_TO_PILLAR[c];
+              var cHex = getPillarHex(cpIdx);
+              html += '<div class="focus-cell is-pillar" style="background:' + hexToRgba(cHex, theme.pillarAlpha) + ';">';
+              html += '<div class="focus-cell-label"><span>Pilar ' + (cpIdx + 1) + '</span></div>';
+              html += '<textarea data-field="pillar" data-pillar="' + cpIdx + '" placeholder="Pilar ' + (cpIdx + 1) + '">' + escapeHtml(state.pillars[cpIdx].text) + '</textarea></div>';
+            }
+          } else {
+            var bHex = getPillarHex(pIdx);
+            if (c === 4) {
+              html += '<div class="focus-cell is-pillar" style="background:' + hexToRgba(bHex, theme.pillarAlpha) + '; border:1.5px solid ' + hexToRgba(bHex, 0.5) + ';">';
+              html += '<div class="focus-cell-label"><span>Pilar ' + (pIdx + 1) + '</span></div>';
+              html += '<textarea data-field="pillar" data-pillar="' + pIdx + '" placeholder="Pilar ' + (pIdx + 1) + '">' + escapeHtml(state.pillars[pIdx].text) + '</textarea></div>';
+            } else {
+              var gIdx = gCounter++;
+              html += '<div class="focus-cell" style="background:' + hexToRgba(bHex, theme.goalAlpha) + ';">';
+              html += '<div class="focus-cell-label"><span>Meta ' + (gIdx + 1) + '</span></div>';
+              html += '<textarea data-field="goal" data-pillar="' + pIdx + '" data-goal="' + gIdx + '" placeholder="Escreva aqui...">' + escapeHtml(state.pillars[pIdx].goals[gIdx]) + '</textarea></div>';
+            }
+          }
+        }
+        html += '</div>';
+
+        bodyEl.innerHTML = html;
+        openModal('focusModal');
+      }
+
+      function openPickerModal(target) {
+        activePickerTarget = target;
+        var isMain = target === 'main';
+        var colorSec = document.getElementById('pickerColorSection');
+        document.getElementById('pickerTitle').textContent = isMain ? 'Ícone do objetivo principal' : ('Ícone e cor — Pilar ' + (target + 1));
+        colorSec.style.display = isMain ? 'none' : 'block';
+        if (!isMain) renderPickerSwatches();
+        renderPickerCats();
+        renderPickerIcons();
+        openModal('pickerModal');
+      }
+
+      function renderPickerSwatches() {
+        var theme = getTheme();
+        var curIdx = state.pillars[activePickerTarget].colorIndex;
+        document.getElementById('pickerSwatches').innerHTML = theme.palette.map(function (c, i) {
+          return '<button type="button" class="swatch-btn' + (i === curIdx ? ' active' : '') + '" data-pick-color="' + i + '" style="background:' + c.hex + ';" title="' + c.name + '" aria-label="' + c.name + '"></button>';
+        }).join('');
+      }
+
+      function renderPickerCats() {
+        document.getElementById('pickerCatTabs').innerHTML = ICON_CATS.map(function (cat) {
+          return '<button type="button" class="cat-tab' + (cat === activePickerCat ? ' active' : '') + '" data-pick-cat="' + cat + '">' + cat + '</button>';
+        }).join('');
+      }
+
+      function renderPickerIcons() {
+        var selected = activePickerTarget === 'main' ? state.mainIcon : state.pillars[activePickerTarget].icon;
+        var list = activePickerCat === 'Todos' ? ICON_LIST : ICON_LIST.filter(function (ic) { return ic.cat === activePickerCat; });
+        document.getElementById('pickerIconsGrid').innerHTML = list.map(function (ic) {
+          return '<button type="button" class="icon-choice' + (selected === ic.id ? ' active' : '') + '" data-pick-icon="' + ic.id + '" title="' + ic.label + '">' + iconSvg(ic.id, 'currentColor') + '<span>' + ic.label + '</span></button>';
+        }).join('');
+      }
+
+      function openPreviewModal(bSlot) {
+        activePreviewSlot = bSlot;
+        var theme = getTheme();
+        var badge = document.getElementById('previewIconBadge');
+        var title = document.getElementById('previewTitle');
+        var sub = document.getElementById('previewSub');
+        var list = document.getElementById('previewList');
+
+        if (bSlot === 4) {
+          badge.style.background = theme.surface;
+          badge.style.borderColor = theme.borderStrong;
+          badge.innerHTML = iconSvg(state.mainIcon || 'target', theme.text);
+          title.textContent = state.mainGoal.trim() || 'Objetivo principal';
+          sub.textContent = 'Os 8 pilares do bloco central';
+          list.innerHTML = state.pillars.map(function (p, i) {
+            var hex = getPillarHex(i);
+            var txt = p.text.trim();
+            return '<div class="preview-item' + (txt ? '' : ' empty') + '"><span class="preview-dot' + (txt ? '' : ' empty') + '" style="background:' + hex + ';"></span><span>' + escapeHtml(txt || ('Pilar ' + (i + 1) + ' — vazio')) + '</span></div>';
+          }).join('');
+        } else {
+          var pIdx = SLOT_TO_PILLAR[bSlot];
+          var pil = state.pillars[pIdx];
+          var pHex = getPillarHex(pIdx);
+          badge.style.background = hexToRgba(pHex, theme.pillarAlpha);
+          badge.style.borderColor = hexToRgba(pHex, 0.5);
+          badge.innerHTML = iconSvg(pil.icon, pHex);
+          title.textContent = pil.text.trim() || ('Pilar ' + (pIdx + 1));
+          sub.textContent = 'As 8 micrometas deste pilar';
+          list.innerHTML = pil.goals.map(function (g, i) {
+            var txt = g.trim();
+            return '<div class="preview-item' + (txt ? '' : ' empty') + '"><span class="preview-dot' + (txt ? '' : ' empty') + '" style="background:' + pHex + ';"></span><span>' + escapeHtml(txt || ('Meta ' + (i + 1) + ' — em branco')) + '</span></div>';
+          }).join('');
+        }
+
+        openModal('previewModal');
+      }
+
+      function openConfirm(title, text, btnLabel, onOk) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmText').textContent = text;
+        document.getElementById('confirmActionBtn').textContent = btnLabel;
+        pendingConfirm = onOk;
+        openModal('confirmModal');
+      }
+
+      /* =====================================================================
+         EXEMPLO & EXPORTAÇÃO PNG (CANVAS 2D PURO)
+      ===================================================================== */
+      function applyMarathonExample() {
+        var keepTheme = state.theme;
+        state = createEmptyState();
+        state.theme = keepTheme;
+        state.title = 'Projeto Maratona';
+        state.mainGoal = 'Correr uma maratona';
+        state.mainIcon = 'flag';
+        var sample = [
+          { t: 'Dormir melhor', ic: 'moon', g: ['Dormir 8h', 'Cortina blackout', 'Sem celular na cama', 'Horário fixo', 'Chá à noite', 'Quarto fresco', 'Ler antes', 'Acordar cedo'] },
+          { t: 'Alimentação', ic: 'utensils', g: ['Nutricionista', 'Beber 3L água', 'Mais vegetais', 'Menos açúcar', 'Marmitas', 'Pré-treino leve', 'Pós-treino', 'Evitar ultraprocessados'] },
+          { t: 'Treinos', ic: 'activity', g: ['Longão sábado', 'Treino de tiro', 'Corrida leve', 'Cadência', 'Subidas', 'Planilha semanal', 'Aquecer bem', 'Ritmo de prova'] },
+          { t: 'Força', ic: 'dumbbell', g: ['Pernas 2x', 'Core forte', 'Panturrilha', 'Quadril', 'Equilíbrio', 'Glúteos', 'Progressão', 'Boa postura'] },
+          { t: 'Recuperação', ic: 'droplet', g: ['Alongar diário', 'Rolo de liberação', 'Dia de descanso', 'Mobilidade', 'Massagem', 'Gelo se preciso', 'Ouvir o corpo', 'Respiração'] },
+          { t: 'Mente', ic: 'sparkles', g: ['Visualizar chegada', 'Meditar 5 min', 'Paciência', 'Celebrar marcos', 'Diário de treino', 'Foco no processo', 'Sem comparação', 'Constância'] },
+          { t: 'Equipamento', ic: 'shield', g: ['Tênis adequado', 'Meias sem costura', 'Relógio GPS', 'Cinto de gel', 'Boné leve', 'Roupas secas', 'Testar no treino', 'Vaselina'] },
+          { t: 'Logística', ic: 'calendar', g: ['Escolher prova', 'Inscrição', 'Exame médico', 'Retirar kit', 'Planejar trajeto', 'Jantar pré-prova', 'Separar roupa', 'Dormir bem antes'] }
+        ];
+        sample.forEach(function (s, i) {
+          state.pillars[i].text = s.t;
+          state.pillars[i].icon = s.ic;
+          state.pillars[i].goals = s.g.slice();
+        });
+        document.getElementById('boardTitleInput').value = state.title;
+        saveState();
+        renderAll();
+        showToast('Exemplo carregado');
+      }
+
+      function loadSvgImg(svgString) {
+        return new Promise(function (resolve) {
+          var img = new Image();
+          img.onload = function () { resolve(img); };
+          img.onerror = function () { resolve(null); };
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
+        });
+      }
+
+      function exportMapaPng() {
+        var theme = getTheme();
+        var W = 1600, H = 1800;
+        var canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        var cache = {};
+        var jobs = [loadSvgImg(iconSvg(state.mainIcon || 'target', theme.text)).then(function (im) { cache.main = im; })];
+        state.pillars.forEach(function (p, i) {
+          jobs.push(loadSvgImg(iconSvg(p.icon, getPillarHex(i))).then(function (im) { cache['p' + i] = im; }));
+        });
+
+        Promise.all(jobs).then(function () {
+          ctx.fillStyle = theme.text;
+          ctx.font = '600 52px ' + theme.fontDisplay;
+          ctx.textAlign = 'center';
+          ctx.fillText(state.title.trim() || 'Mapa 9×9 de Metas', W / 2, 110);
+
+          var pad = 100, gridSize = W - pad * 2, gy = 180;
+          var gap = state.theme === 'studio' ? 16 : 4;
+          var bSize = (gridSize - gap * 2) / 3;
+          var cSize = bSize / 3;
+
+          if (state.theme === 'caderno') {
+            ctx.fillStyle = theme.borderStrong;
+            ctx.fillRect(pad - 4, gy - 4, gridSize + 8, gridSize + 8);
+          }
+
+          for (var bSlot = 0; bSlot < 9; bSlot++) {
+            var br = Math.floor(bSlot / 3), bc = bSlot % 3;
+            var bx = pad + bc * (bSize + gap), by = gy + br * (bSize + gap);
+            var isCenter = bSlot === 4, bp = SLOT_TO_PILLAR[bSlot], gc = 0;
+
+            for (var cSlot = 0; cSlot < 9; cSlot++) {
+              var cr = Math.floor(cSlot / 3), cc = cSlot % 3;
+              var cx = bx + cc * cSize, cy = by + cr * cSize;
+
+              if (isCenter && cSlot === 4) {
+                ctx.fillStyle = theme.surface;
+                ctx.fillRect(cx, cy, cSize, cSize);
+                if (cache.main) ctx.drawImage(cache.main, cx + cSize * 0.22, cy + cSize * 0.22, cSize * 0.56, cSize * 0.56);
+              } else if (isCenter) {
+                var cp = SLOT_TO_PILLAR[cSlot], ch = getPillarHex(cp);
+                ctx.fillStyle = hexToRgba(ch, theme.pillarAlpha);
+                ctx.fillRect(cx, cy, cSize, cSize);
+                if (cache['p' + cp]) ctx.drawImage(cache['p' + cp], cx + cSize * 0.22, cy + cSize * 0.22, cSize * 0.56, cSize * 0.56);
+              } else if (cSlot === 4) {
+                var bh = getPillarHex(bp);
+                ctx.fillStyle = hexToRgba(bh, theme.pillarAlpha);
+                ctx.fillRect(cx, cy, cSize, cSize);
+                if (cache['p' + bp]) ctx.drawImage(cache['p' + bp], cx + cSize * 0.22, cy + cSize * 0.22, cSize * 0.56, cSize * 0.56);
+              } else {
+                var gh = getPillarHex(bp);
+                ctx.fillStyle = hexToRgba(gh, theme.goalAlpha);
+                ctx.fillRect(cx, cy, cSize, cSize);
+                if (state.pillars[bp].goals[gc++].trim()) {
+                  ctx.fillStyle = gh;
+                  ctx.beginPath();
+                  ctx.arc(cx + cSize / 2, cy + cSize / 2, cSize * 0.15, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+              ctx.strokeStyle = theme.borderInner;
+              ctx.lineWidth = 1.5;
+              ctx.strokeRect(cx, cy, cSize, cSize);
+            }
+            if (state.theme === 'studio') {
+              ctx.strokeStyle = theme.borderStrong;
+              ctx.lineWidth = 4;
+              ctx.strokeRect(bx, by, bSize, bSize);
+            }
+          }
+
+          ctx.fillStyle = theme.muted;
+          ctx.font = '400 24px ' + theme.fontUi;
+          ctx.fillText('Ícone = Pilar/Objetivo   ·   Bolinha = Meta preenchida   ·   Vazio = Em branco', W / 2, H - 80);
+
+          var a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = 'mapa-' + slugify(state.title) + '.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast('PNG do mapa baixado');
+        });
+      }
+
+      function exportGradePng() {
+        var theme = getTheme();
+        var W = 2200, H = 2400;
+        var canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = theme.text;
+        ctx.font = '600 60px ' + theme.fontDisplay;
+        ctx.textAlign = 'center';
+        ctx.fillText(state.title.trim() || 'Grade 9×9 de Metas', W / 2, 118);
+
+        var pad = 90, gridSize = W - pad * 2, gy = 195;
+        var gap = state.theme === 'studio' ? 18 : 4;
+        var bSize = (gridSize - gap * 2) / 3;
+        var cSize = bSize / 3;
+
+        function drawText(txt, cx, cy, maxW, font, color) {
+          if (!txt) return;
+          ctx.font = font;
+          ctx.fillStyle = color;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          var words = txt.split(/\s+/), lines = [], line = '';
+          for (var i = 0; i < words.length; i++) {
+            var test = line ? line + ' ' + words[i] : words[i];
+            if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = words[i]; }
+            else line = test;
+          }
+          if (line) lines.push(line);
+          var lh = 26, startY = cy - ((lines.length - 1) * lh) / 2;
+          lines.slice(0, 4).forEach(function (l, idx) { ctx.fillText(l, cx, startY + idx * lh); });
+        }
+
+        if (state.theme === 'caderno') {
+          ctx.fillStyle = theme.borderStrong;
+          ctx.fillRect(pad - 4, gy - 4, gridSize + 8, gridSize + 8);
+        }
+
+        for (var bSlot = 0; bSlot < 9; bSlot++) {
+          var br = Math.floor(bSlot / 3), bc = bSlot % 3;
+          var bx = pad + bc * (bSize + gap), by = gy + br * (bSize + gap);
+          var isCenter = bSlot === 4, bp = SLOT_TO_PILLAR[bSlot], gc = 0;
+
+          for (var cSlot = 0; cSlot < 9; cSlot++) {
+            var cr = Math.floor(cSlot / 3), cc = cSlot % 3;
+            var cx = bx + cc * cSize, cy = by + cr * cSize;
+            var txt = '';
+            if (isCenter && cSlot === 4) {
+              ctx.fillStyle = theme.surface;
+              txt = state.mainGoal.trim();
+            } else if (isCenter) {
+              var cp = SLOT_TO_PILLAR[cSlot];
+              ctx.fillStyle = hexToRgba(getPillarHex(cp), theme.pillarAlpha);
+              txt = state.pillars[cp].text.trim();
+            } else if (cSlot === 4) {
+              ctx.fillStyle = hexToRgba(getPillarHex(bp), theme.pillarAlpha);
+              txt = state.pillars[bp].text.trim();
+            } else {
+              ctx.fillStyle = hexToRgba(getPillarHex(bp), theme.goalAlpha);
+              txt = state.pillars[bp].goals[gc++].trim();
+            }
+            ctx.fillRect(cx, cy, cSize, cSize);
+            ctx.strokeStyle = theme.borderInner;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(cx, cy, cSize, cSize);
+            var isBold = (isCenter || cSlot === 4);
+            drawText(txt, cx + cSize / 2, cy + cSize / 2, cSize - 24, (isBold ? '600 22px ' : '400 20px ') + theme.fontUi, theme.text);
+          }
+          if (state.theme === 'studio') {
+            ctx.strokeStyle = theme.borderStrong;
+            ctx.lineWidth = 4;
+            ctx.strokeRect(bx, by, bSize, bSize);
+          }
+        }
+
+        var a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'grade-' + slugify(state.title) + '.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('PNG da grade baixado');
+      }
+
+      /* =====================================================================
+         REGISTRO DE EVENTOS (100% addEventListener)
+      ===================================================================== */
+      var titleInput = document.getElementById('boardTitleInput');
+      titleInput.value = state.title;
+
+      // Menu Opções
+      var optionsBtn = document.getElementById('optionsBtn');
+      var optionsMenu = document.getElementById('optionsMenu');
+      optionsBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = optionsMenu.classList.toggle('open');
+        optionsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('.options-wrap')) {
+          optionsMenu.classList.remove('open');
+          optionsBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        var tab = e.target.closest('[data-view-tab]');
+        if (tab) { switchView(tab.getAttribute('data-view-tab')); return; }
+
+        var tBtn = e.target.closest('[data-theme-btn]');
+        if (tBtn) {
+          state.theme = tBtn.getAttribute('data-theme-btn');
+          saveState();
+          renderAll();
+          if (activeFocusSlot !== null) openFocusModal(activeFocusSlot);
+          return;
+        }
+
+        var focusBtn = e.target.closest('[data-open-focus]');
+        if (focusBtn) { openFocusModal(Number(focusBtn.getAttribute('data-open-focus'))); return; }
+
+        var pickBtn = e.target.closest('[data-open-picker]');
+        if (pickBtn) {
+          var t = pickBtn.getAttribute('data-open-picker');
+          openPickerModal(t === 'main' ? 'main' : Number(t));
+          return;
+        }
+
+        var previewBtn = e.target.closest('[data-preview-slot]');
+        if (previewBtn) { openPreviewModal(Number(previewBtn.getAttribute('data-preview-slot'))); return; }
+
+        var colorBtn = e.target.closest('[data-pick-color]');
+        if (colorBtn && typeof activePickerTarget === 'number') {
+          state.pillars[activePickerTarget].colorIndex = Number(colorBtn.getAttribute('data-pick-color'));
+          saveState();
+          renderPickerSwatches();
+          renderAll();
+          if (activeFocusSlot !== null) openFocusModal(activeFocusSlot);
+          return;
+        }
+
+        var catBtn = e.target.closest('[data-pick-cat]');
+        if (catBtn) {
+          activePickerCat = catBtn.getAttribute('data-pick-cat');
+          renderPickerCats();
+          renderPickerIcons();
+          return;
+        }
+
+        var iconBtn = e.target.closest('[data-pick-icon]');
+        if (iconBtn && activePickerTarget !== null) {
+          var id = iconBtn.getAttribute('data-pick-icon');
+          if (activePickerTarget === 'main') state.mainIcon = id;
+          else state.pillars[activePickerTarget].icon = id;
+          saveState();
+          renderAll();
+          if (activeFocusSlot !== null) openFocusModal(activeFocusSlot);
+          closeModal('pickerModal');
+          return;
+        }
+
+        var closeBtn = e.target.closest('[data-close-modal]');
+        if (closeBtn) { closeModal(closeBtn.getAttribute('data-close-modal')); return; }
+
+        if (e.target.classList && e.target.classList.contains('modal-backdrop')) {
+          closeModal(e.target.id);
+        }
+      });
+
+      document.getElementById('btnRemoveIcon').addEventListener('click', function () {
+        if (activePickerTarget === 'main') state.mainIcon = null;
+        else if (typeof activePickerTarget === 'number') state.pillars[activePickerTarget].icon = null;
+        saveState();
+        renderAll();
+        if (activeFocusSlot !== null) openFocusModal(activeFocusSlot);
+        closeModal('pickerModal');
+      });
+
+      document.getElementById('focusPrevBtn').addEventListener('click', function () {
+        if (activeFocusSlot === null) return;
+        openFocusModal((activeFocusSlot + 8) % 9);
+      });
+
+      document.getElementById('focusNextBtn').addEventListener('click', function () {
+        if (activeFocusSlot === null) return;
+        openFocusModal((activeFocusSlot + 1) % 9);
+      });
+
+      document.getElementById('previewEditBtn').addEventListener('click', function () {
+        var slot = activePreviewSlot;
+        closeModal('previewModal');
+        if (slot !== null) openFocusModal(slot);
+      });
+
+      document.getElementById('confirmActionBtn').addEventListener('click', function () {
+        var fn = pendingConfirm;
+        pendingConfirm = null;
+        closeModal('confirmModal');
+        if (typeof fn === 'function') fn();
+      });
+
+      // Ações do menu Opções
+      document.getElementById('actExportGradePng').addEventListener('click', function () { optionsMenu.classList.remove('open'); exportGradePng(); });
+      document.getElementById('actExportMapaPng').addEventListener('click', function () { optionsMenu.classList.remove('open'); exportMapaPng(); });
+      document.getElementById('btnMapaDownload').addEventListener('click', exportMapaPng);
+      document.getElementById('actPrint').addEventListener('click', function () { optionsMenu.classList.remove('open'); window.print(); });
+
+      document.getElementById('actExportJson').addEventListener('click', function () {
+        optionsMenu.classList.remove('open');
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = slugify(state.title) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup exportado');
+      });
+
+      var jsonInput = document.getElementById('jsonFileInput');
+      document.getElementById('actImportJson').addEventListener('click', function () {
+        optionsMenu.classList.remove('open');
+        jsonInput.value = '';
+        jsonInput.click();
+      });
+
+      jsonInput.addEventListener('change', function () {
+        var file = jsonInput.files && jsonInput.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(String(reader.result));
+            if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.pillars)) {
+              showToast('Arquivo inválido');
+              return;
+            }
+            state = sanitizeState(parsed);
+            titleInput.value = state.title;
+            saveState();
+            renderAll();
+            showToast('Backup importado');
+          } catch (err) {
+            showToast('Erro ao ler .json');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('actLoadExample').addEventListener('click', function () {
+        optionsMenu.classList.remove('open');
+        if (hasAnyContent()) {
+          openConfirm('Carregar exemplo?', 'Isso substituirá o conteúdo atual pelo exemplo da maratona.', 'Carregar exemplo', applyMarathonExample);
+        } else {
+          applyMarathonExample();
+        }
+      });
+
+      document.getElementById('actClearAll').addEventListener('click', function () {
+        optionsMenu.classList.remove('open');
+        openConfirm('Limpar tudo?', 'Todo o texto e os ícones serão apagados. Seu tema atual será mantido.', 'Limpar tudo', function () {
+          var keepTheme = state.theme;
+          state = createEmptyState();
+          state.theme = keepTheme;
+          titleInput.value = '';
+          saveState();
+          renderAll();
+          showToast('Grade limpa');
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        optionsMenu.classList.remove('open');
+        optionsBtn.setAttribute('aria-expanded', 'false');
+        ['confirmModal', 'pickerModal', 'previewModal', 'focusModal'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el && el.classList.contains('open')) closeModal(id);
+        });
+      });
+
+      // Render inicial
+      renderAll();
+    });
+  </script>
+</body>
+</html>
+
+
